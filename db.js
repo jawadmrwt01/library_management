@@ -10,3 +10,4 @@ const pool = new Pool({
 });
 
 module.exports = pool;
+require('pg').types.setTypeParser(1082, v => v);
