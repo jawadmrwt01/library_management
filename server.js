@@ -4,6 +4,7 @@ const app = express();
 app.use(express.json());
 app.use('/api/categories', require('./routes/categories'));
 app.use('/api/books', require('./routes/books'));
+app.use('/api/members', require('./routes/members'));
 app.use(require('./middleware/errorHandler')); // must be last
 
 app.listen(3000, () => console.log('Server running on port 3000'));
