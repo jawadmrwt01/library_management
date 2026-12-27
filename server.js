@@ -10,3 +10,4 @@ app.use('/api/borrowings', require('./routes/borrowings'));
 app.use(require('./middleware/errorHandler')); // must be last
 
 app.listen(3000, () => console.log('Server running on port 3000'));
+module.exports= app;
