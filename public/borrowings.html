@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Borrowing</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <main class="container">
+    <h1>Borrowing</h1>
+    <div id="msg"></div>
+    <form id="form" class="mb-4">
+      <select id="book" class="form-select mb-2" required></select>
+      <select id="member" class="form-select mb-2" required></select>
+      <label for="due">Due date</label>
+      <input id="due" type="date" class="form-control mb-2" required>
+      <button class="btn btn-primary">Issue Book</button>
+    </form>
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th>Book</th><th>Member</th><th>Due</th><th>Returned</th><th>Actions</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+    const show = (text, type) => msg.innerHTML = `<div class="alert alert-${type}">${esc(text)}</div>`;
+    due.min = new Date().toLocaleDateString('en-CA');
+
+    async function load() {
+      const [books, members, records] = await Promise.all([api('books'), api('members'), api('borrowings')]);
+      book.length = 0;
+      member.length = 0;
+      book.add(new Option('Choose a book', ''));
+      member.add(new Option('Choose a member', ''));
+      books.forEach(b => book.add(new Option(`${b.title} (${b.available_copies} available)`, b.id)));
+      members.forEach(m => member.add(new Option(m.name, m.id)));
+      rows.innerHTML = records.map(r => `<tr>
+        <td>${esc(r.title)}</td><td>${esc(r.member_name)}</td><td>${r.due_date.slice(0, 10)}</td>
+        <td>${r.return_date ? r.return_date.slice(0, 10) : 'Not yet'}</td>
+        <td>${r.return_date ? '' : `<button class="btn btn-sm btn-success" onclick="act(${r.id}, 'PUT')">Return</button>`}
+          <button class="btn btn-sm btn-danger" onclick="act(${r.id}, 'DELETE')">Delete</button></td></tr>`).join('');
+    }
+
+    async function act(id, method) {
+      if (method === 'DELETE' && !confirm('Delete this record?')) return;
+      try {
+        await api('borrowings/' + id + (method === 'PUT' ? '/return' : ''), method);
+        show(method === 'PUT' ? 'Book returned' : 'Record deleted', 'success');
+        load();
+      } catch (err) { show(err.message, 'danger'); }
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api('borrowings', 'POST', { book_id: Number(book.value), member_id: Number(member.value), due_date: due.value });
+        show('Book issued', 'success');
+        form.reset();
+        load();
+      } catch (err) { show(err.message, 'danger'); }
+    };
+
+    load().catch(err => show(err.message, 'danger'));
+  </script>
+</body>
+</html>

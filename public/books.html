@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Books</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <main class="container">
+    <h1>Books</h1>
+    <div id="msg"></div>
+    <a class="btn btn-primary mb-3" href="book-form.html">Add Book</a>
+    <input id="search" class="form-control mb-3" placeholder="Search by title">
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th>Title</th><th>Author</th><th>Available</th><th>Actions</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+
+    <h4>Categories</h4>
+    <button class="btn btn-secondary btn-sm mb-2" onclick="saveCategory()">Add Category</button>
+    <ul id="cats" class="list-group mb-4"></ul>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+    const show = (text, type) => msg.innerHTML = `<div class="alert alert-${type}">${esc(text)}</div>`;
+
+    async function load() {
+      const books = await api('books?search=' + encodeURIComponent(search.value));
+      rows.innerHTML = books.map(b => `<tr>
+        <td>${esc(b.title)}</td><td>${esc(b.author)}</td><td>${b.available_copies}</td>
+        <td><a class="btn btn-sm btn-info" href="book.html?id=${b.id}">View</a>
+          <a class="btn btn-sm btn-warning" href="book-form.html?id=${b.id}">Edit</a>
+          <button class="btn btn-sm btn-danger" onclick="remove('books', ${b.id})">Delete</button></td></tr>`).join('');
+      const categories = await api('categories');
+      cats.innerHTML = categories.map(c => `<li class="list-group-item">${esc(c.name)}
+        <button class="btn btn-sm btn-warning" onclick="saveCategory(${c.id})">Rename</button>
+        <button class="btn btn-sm btn-danger" onclick="remove('categories', ${c.id})">Delete</button></li>`).join('');
+    }
+
+    async function saveCategory(id) {
+      const name = prompt('Category name');
+      if (name === null) return;
+      if (!name.trim()) return show('Name is required', 'danger');
+      try {
+        await api(id ? 'categories/' + id : 'categories', id ? 'PUT' : 'POST', { name });
+        show('Category saved', 'success');
+        load();
+      } catch (err) { show(err.message, 'danger'); }
+    }
+
+    async function remove(type, id) {
+      if (!confirm('Delete this?')) return;
+      try {
+        await api(type + '/' + id, 'DELETE');
+        show('Deleted', 'success');
+        load();
+      } catch (err) { show(err.message, 'danger'); }
+    }
+
+    search.oninput = load;
+    load();
+  </script>
+</body>
+</html>
