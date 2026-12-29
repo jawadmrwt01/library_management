@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -33,7 +33,7 @@
       rows.innerHTML = members.map(m => `<tr>
         <td>${esc(m.name)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td>
         <td><button class="btn btn-sm btn-warning" onclick="edit(${m.id})">Edit</button>
-          <button class="btn btn-sm btn-danger" onclick="remove(${m.id})">Delete</button></td></tr>`).join('');
+          <button class="btn btn-sm btn-danger" onclick="deleteMember(${m.id})">Delete</button></td></tr>`).join('');
     }
 
     function edit(id) {
@@ -44,7 +44,7 @@
       phone.value = m.phone || '';
     }
 
-    async function remove(id) {
+    async function deleteMember(id) {
       if (!confirm('Delete this member?')) return;
       try {
         await api('members/' + id, 'DELETE');

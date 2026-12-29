@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -32,11 +32,11 @@
         <td>${esc(b.title)}</td><td>${esc(b.author)}</td><td>${b.available_copies}</td>
         <td><a class="btn btn-sm btn-info" href="book.html?id=${b.id}">View</a>
           <a class="btn btn-sm btn-warning" href="book-form.html?id=${b.id}">Edit</a>
-          <button class="btn btn-sm btn-danger" onclick="remove('books', ${b.id})">Delete</button></td></tr>`).join('');
+          <button class="btn btn-sm btn-danger" onclick="deleteItem('books', ${b.id})">Delete</button></td></tr>`).join('');
       const categories = await api('categories');
       cats.innerHTML = categories.map(c => `<li class="list-group-item">${esc(c.name)}
         <button class="btn btn-sm btn-warning" onclick="saveCategory(${c.id})">Rename</button>
-        <button class="btn btn-sm btn-danger" onclick="remove('categories', ${c.id})">Delete</button></li>`).join('');
+        <button class="btn btn-sm btn-danger" onclick="deleteItem('categories', ${c.id})">Delete</button></li>`).join('');
     }
 
     async function saveCategory(id) {
@@ -50,7 +50,7 @@
       } catch (err) { show(err.message, 'danger'); }
     }
 
-    async function remove(type, id) {
+    async function deleteItem(type, id) {
       if (!confirm('Delete this?')) return;
       try {
         await api(type + '/' + id, 'DELETE');

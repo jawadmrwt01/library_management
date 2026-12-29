@@ -1,4 +1,4 @@
-const router = require('express').Router();
+﻿const router = require('express').Router();
 const pool = require('../db');
 
 // checks the data sent for a book
@@ -45,9 +45,9 @@ router.put('/:id', checkBook, async (req, res) => {
   const result = await pool.query(
     `UPDATE books SET category_id = $1, title = $2, author = $3,
      available_copies = available_copies + ($4 - total_copies), total_copies = $4
-     WHERE id = $5 RETURNING *`,
+     WHERE id = $5 AND $4 >= total_copies - available_copies RETURNING *`,
     [category_id, title.trim(), author.trim(), total_copies, req.params.id]);
-  if (!result.rows[0]) return notFound(res);
+  if (!result.rows[0]) { const f = await pool.query('SELECT 1 FROM books WHERE id = $1', [req.params.id]); return f.rows[0] ? res.status(400).json({ error: 'Total copies cannot be less than issued copies' }) : notFound(res); }
   res.json(result.rows[0]);
 });
 
